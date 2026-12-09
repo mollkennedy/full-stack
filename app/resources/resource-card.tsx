@@ -1,6 +1,6 @@
 import Link from 'next/link'
 
-import type { Resource } from '@/lib/resources'
+import type { Resource } from '@/app/generated/prisma/client'
 
 
 
@@ -21,7 +21,7 @@ return (
 
 {popular && <p>Popular this week</p>}
 
-<Link className="inline-block bg-blue-600 text-white px-4 py-2 rounded-md" href={`/resources/${resource.id}`}>View</Link>
+<Link className="inline-block bg-blue-600 text-white px-4 py-2 rounded-md" href={`/resources/${resource.slug}`}>View</Link>
 
 </article>
 
