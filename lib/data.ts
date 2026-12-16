@@ -13,7 +13,48 @@ export async function getResources(type?: ResourceType) {
 
 
 // cache(): one query per request, however many callers
+// Cache the query to avoid duplicate database requests
 export const getResource = cache(async (slug: string) => {
-  return prisma.resource.findUnique({ where: { slug } })
+  return prisma.resource.findUnique({
+    where: { slug },
+    include: {
+      bookings: {
+        where: {
+          endsAt: { gt: new Date() },
+        },
+        orderBy: {
+          startsAt: 'asc',
+        },
+        select: {
+          id: true,
+          startsAt: true,
+          endsAt: true,
+        },
+      },
+    },
+  })
 })
+
+// Only retrieve current and future bookings, without exposing user details
+export async function getUpcomingBookings() {
+  return prisma.booking.findMany({
+    where: {
+      endsAt: { gt: new Date() },
+    },
+    orderBy: {
+      startsAt: 'asc',
+    },
+    select: {
+      id: true,
+      startsAt: true,
+      endsAt: true,
+      resource: {
+        select: {
+          name: true,
+          slug: true,
+        },
+      },
+    },
+  })
+}
 
